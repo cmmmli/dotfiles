@@ -11,3 +11,11 @@ eval "$(mise activate zsh --shims)"
 
 # Added by Obsidian
 export PATH="$PATH:/Applications/Obsidian.app/Contents/MacOS"
+
+# Added by Antigravity CLI installer
+export PATH="$HOME/.local/bin:$PATH"
+
+# Colima: VM の保存先を ~/.colima に固定する。
+# Colima は COLIMA_HOME 未設定だと ~/.colima が無い場合に $XDG_CONFIG_HOME/colima を使うため、
+# XDG_CONFIG_HOME が渡る経路と渡らない経路で別の VM が作られることがある
+export COLIMA_HOME="$HOME/.colima"

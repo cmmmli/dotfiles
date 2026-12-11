@@ -70,7 +70,7 @@ Brewfile の書き方:
 
 | ファイル | 説明 |
 |---------|------|
-| `.zprofile` | login shell 用 (Homebrew shellenv, mise shims) |
+| `.zprofile` | login shell 用 (Homebrew shellenv, mise shims, `COLIMA_HOME`) |
 | `.zshrc` | zsh メイン設定 |
 | `.gitconfig` | Git 設定 |
 | `.vimrc` | Vim 設定 |
@@ -81,6 +81,32 @@ Brewfile の書き方:
 | `.Brewfile` | Homebrew パッケージ |
 | `.docker/cli-plugins/` | docker compose / buildx プラグインへのシンボリックリンク（brew の `lib/docker/cli-plugins` を指す） |
 | `.config/mise/config.toml` | mise で管理するランタイム / CLI |
+
+## Colima の保存先
+
+Colima の VM・設定は `~/.colima` の 1 か所に置く。`~/.zprofile` で `COLIMA_HOME="$HOME/.colima"` を export している。
+
+`COLIMA_HOME` が無いと、Colima は `~/.colima` が無い場合に `$XDG_CONFIG_HOME/colima` を使う。そのため `XDG_CONFIG_HOME` が渡る shell と渡らない経路 (別ツールからの起動など) で、別々の VM ができることがある。
+
+`~/.config/colima` に古い環境が残っている場合の移行。次の 3 つをすべて確かめてから実行する。
+
+- `~/.config/colima` が実ディレクトリである (リンクではない)
+- 古い側の VM が停止している
+- 退避先がまだ存在しない (存在すると `mv` で既存のバックアップの中に入れ子で移動してしまう)
+
+```bash
+colima list                     # ~/.colima 側の VM が稼働していることを確認
+COLIMA_HOME=~/.config/colima colima list   # 古い側が Stopped であることを確認
+docker context inspect colima   # Host が ~/.colima/default/docker.sock を指しているか確認
+# 古い側を名前変更して退避 (削除はしない)
+backup=~/.config/colima-backup-$(date +%Y%m%d)
+[ -d ~/.config/colima ] && [ ! -L ~/.config/colima ] && [ ! -e "$backup" ] \
+  && mv ~/.config/colima "$backup"
+# XDG_CONFIG_HOME を見るツールのために旧パスをリンクにする (旧パスが空いたときだけ)
+[ ! -e ~/.config/colima ] && ln -s ~/.colima ~/.config/colima
+```
+
+退避した環境が不要だと確認できてから、バックアップを手動で削除する。
 
 ## 自動スクリプト
 
