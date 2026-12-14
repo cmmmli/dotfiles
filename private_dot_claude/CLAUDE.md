@@ -22,7 +22,7 @@ When executing commands, never prepend comments (e.g., `# doing something`) befo
 - Conflict style: zdiff3 (shows 3-way merge conflicts clearly)
 
 # Git Hooks
-- Set up Git hooks (pre-commit etc.) with lefthook, never husky or lint-staged. Follow the `setup-git-hooks` skill.
+- Preserve existing Git hook tooling. For a new setup, prefer lefthook unless the user or repository needs favor another tool. The shared `setup-git-hooks` skill is available when explicitly requested.
 
 # GitHub PR Rules
 - PR titles should be written in English according to conventional commits.

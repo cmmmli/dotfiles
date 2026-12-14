@@ -82,6 +82,41 @@ Brewfile の書き方:
 | `.docker/cli-plugins/` | docker compose / buildx プラグインへのシンボリックリンク（brew の `lib/docker/cli-plugins` を指す） |
 | `.config/mise/config.toml` | mise で管理するランタイム / CLI |
 
+## Claude Code / Codex
+
+自作スキルの原本は `~/dev/src/github.com/cmmmli/agent-home/skills/` に置く。
+新マシンでは先に同じ場所へ agent-home を配置し、chezmoi でリンクを適用する。
+
+| スキル | 配置先 | 呼び出し方 |
+|--------|--------|------------|
+| `git-wt` | Claude Code / Codex共通 | 明示呼び出し限定 |
+| `setup-git-hooks` | Claude Code / Codex共通 | 明示呼び出し限定 |
+| `clean-gone` | Claude Code / Codex共通 | 削除済みupstreamに対応するローカルブランチの掃除を依頼したとき |
+
+### 外部スキル・plugin・MCPの構成
+
+2026-12-14時点の選択。以下は再セットアップ時の確認用で、chezmoiによる自動導入・削除の対象ではない。
+CLI導入の外部スキルは `skills` CLI、Claude pluginはClaudeのplugin管理から操作する。
+
+| 対象 | 維持する構成 |
+|------|--------------|
+| Claudeの有効plugin | `pstack@cursor-plugins`、`context7`、`slack`、`hookify`、`claude-md-management`、`typescript-lsp`、`gopls-lsp`（以上、pstack以外は `@claude-plugins-official`）、`codex@openai-codex` |
+| Claudeの無効plugin | `mattpocock-skills`、`frontend-design`、`vercel`（いずれも `@claude-plugins-official`）。インストール済みのまま保管 |
+| Firecrawl | `firecrawl-scrape`だけ。全スキルの一括導入はしない |
+| その他の個別スキル | `agmsg`、`herdr-core`、`nippo`を維持。`difit-review`はClaudeで無効、Codexで有効。`bye`はClaudeで明示呼び出し限定 |
+| skill-creator | Claude同期版・Codex標準版を使用。個人コピーとClaude公式pluginの重複は持たない |
+| Claudeの直接MCP | Playwright、Chrome DevTools。Context7・Slackはplugin経由 |
+| Codexの直接MCP | Context7、Playwright、Chrome DevTools、node_repl、computer-use。Slackは接続pluginを維持 |
+
+削除済み: Superpowers、個人ask-codex、slack-agent、handoff、media-for-transcription、
+test-design-with-qa-techniques、find-skills、commit / commit-push-pr、dbt plugin、
+Sentry / Pencil / Figma Desktopの対象ユーザーMCP設定。
+Claudeの `commit-commands` pluginは入れず、上記の共通 `clean-gone` だけを使う。
+
+アプリが提供する標準スキル・接続pluginはアプリ側で管理する。
+`~/.claude/settings.json`、`~/.claude.json`、`~/.codex/config.toml`、認証情報・キャッシュ・
+履歴は取り込まない。詳細は [CLAUDE.md](CLAUDE.md#coding-agent-config-claude-codex) を参照。
+
 ## Colima の保存先
 
 Colima の VM・設定は `~/.colima` の 1 か所に置く。`~/.zprofile` で `COLIMA_HOME="$HOME/.colima"` を export している。
