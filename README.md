@@ -89,6 +89,7 @@ Brewfile の書き方:
 
 | スキル | 配置先 | 呼び出し方 |
 |--------|--------|------------|
+| `bye` | Claude Code / Codex共通 | 明示呼び出し限定。終了前に取り残しを確認 |
 | `git-wt` | Claude Code / Codex共通 | 明示呼び出し限定 |
 | `setup-git-hooks` | Claude Code / Codex共通 | 明示呼び出し限定 |
 | `clean-gone` | Claude Code / Codex共通 | 削除済みupstreamに対応するローカルブランチの掃除を依頼したとき |
@@ -103,7 +104,7 @@ CLI導入の外部スキルは `skills` CLI、Claude pluginはClaudeのplugin管
 | Claudeの有効plugin | `pstack@cursor-plugins`、`context7`、`slack`、`hookify`、`claude-md-management`、`typescript-lsp`、`gopls-lsp`（以上、pstack以外は `@claude-plugins-official`）、`codex@openai-codex` |
 | Claudeの無効plugin | `mattpocock-skills`、`frontend-design`、`vercel`（いずれも `@claude-plugins-official`）。インストール済みのまま保管 |
 | Firecrawl | `firecrawl-scrape`だけ。全スキルの一括導入はしない |
-| その他の個別スキル | `agmsg`、`herdr-core`、`nippo`を維持。`difit-review`はClaudeで無効、Codexで有効。`bye`はClaudeで明示呼び出し限定 |
+| その他の個別スキル | `agmsg`、`herdr-core`、`nippo`を維持。`difit-review`はClaudeで無効、Codexで有効。`bye`はClaude・Codex共通で明示呼び出し限定 |
 | skill-creator | Claude同期版・Codex標準版を使用。個人コピーとClaude公式pluginの重複は持たない |
 | Claudeの直接MCP | Playwright、Chrome DevTools。Context7・Slackはplugin経由 |
 | Codexの直接MCP | Context7、Playwright、Chrome DevTools、node_repl、computer-use。Slackは接続pluginを維持 |
