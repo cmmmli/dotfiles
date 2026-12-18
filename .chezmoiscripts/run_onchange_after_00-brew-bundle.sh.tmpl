@@ -10,7 +10,8 @@ grep -E '^tap ' "$BREWFILE" | cut -d'"' -f2 | while read -r tap; do
 done
 
 echo "Installing Homebrew packages..."
-brew bundle --file="$BREWFILE" || {
+# 既存パッケージの更新は apply と切り離し、brew upgrade で行う
+brew bundle --no-upgrade --file="$BREWFILE" || {
     echo "Warning: Some packages failed to install. Check Brewfile for issues."
     exit 0
 }

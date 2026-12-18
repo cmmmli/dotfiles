@@ -28,6 +28,7 @@ typeset -U path PATH
 path=(
     # 優先度高: ユーザーツール
     $HOME/.local/bin(N-/)
+    $HOME/.opencode/bin(N-/)
     $HOME/bin(N-/)
     $HOME/.yarn/bin(N-/)
 
@@ -161,6 +162,9 @@ eval "$(mise activate zsh)"
 # chezmoi 管理フローを迂回する brew/mise 操作に確認を挟む
 # (mise activate が mise 関数を定義した後に読み込む必要がある)
 source {{ .chezmoi.homeDir }}/.config/zsh/chezmoi-guard.zsh
+
+# chezmoi の適用漏れを 1 日 1 回警告する
+source {{ .chezmoi.homeDir }}/.config/zsh/chezmoi-drift.zsh
 
 # terraform (mise 管理) の補完。PATH 上の terraform を補完時に解決する
 complete -o nospace -C terraform terraform
