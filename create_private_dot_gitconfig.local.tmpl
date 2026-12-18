@@ -1,0 +1,4 @@
+# マシン固有の git 設定。chezmoi はファイルが無いときだけ作り、以後は上書きしない
+[user]
+	name = {{ .name | quote }}
+	email = {{ .email | quote }}

@@ -33,6 +33,7 @@ rm -f ~/.zcompdump && exec zsh
 - `dot_` prefix → `.` (e.g., `dot_zshrc.tmpl` → `~/.zshrc`)
 - `private_dot_config/` → `~/.config/`
 - `executable_` prefix → file gets execute permission
+- `create_` prefix → written only when the target is missing, never overwritten (`~/.gitconfig.local`, which holds the git `user`)
 - `.tmpl` suffix → processed as Go template with chezmoi data
 
 ### Template Variables
@@ -47,7 +48,7 @@ Defined in `.chezmoi.toml.tmpl` and prompted on first run:
 
 All scripts are `after_` scripts (run once every file has been applied) and execute in numeric-prefix order:
 
-- `run_onchange_after_00-brew-bundle.sh.tmpl` - Trusts the taps listed in the Brewfile (`brew trust --tap`, required by Homebrew 6+) and runs `brew bundle` when `dot_Brewfile` changes (uses hash in comment)
+- `run_onchange_after_00-brew-bundle.sh.tmpl` - Trusts the taps listed in the Brewfile (`brew trust --tap`, required by Homebrew 6+) and runs `brew bundle --no-upgrade` when `dot_Brewfile` changes (uses hash in comment)
 - `run_onchange_after_10-mise-install.sh.tmpl` - Runs `mise install` when `private_dot_config/mise/config.toml` changes (same hash trick)
 - `run_onchange_after_15-bat-cache.sh.tmpl` - Runs `bat cache --build` when the tokyonight tmTheme changes (bat only sees `~/.config/bat/themes/*.tmTheme` after a cache build)
 - `run_after_20-generate-completions.sh.tmpl` - Generates zsh completion cache after each apply

@@ -73,6 +73,7 @@ Brewfile の書き方:
 | `.zprofile` | login shell 用 (Homebrew shellenv, mise shims, `COLIMA_HOME`) |
 | `.zshrc` | zsh メイン設定 |
 | `.gitconfig` | Git 設定 |
+| `.gitconfig.local` | マシン固有の Git 設定 (user)。無いときだけ生成し、以後は上書きしない |
 | `.vimrc` | Vim 設定 |
 | `.config/starship.toml` | Starship プロンプト |
 | `.config/sheldon/` | zsh プラグイン管理 |
