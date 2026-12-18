@@ -1,49 +1,48 @@
 #!/bin/bash
 # Completion files generator
-# Run this script when you install new CLI tools or update existing ones
+# chezmoi apply のたびに呼ばれる。CLI を追加・更新したときに手動で実行してもよい
 # Usage: ./generate-completions.sh
-
-set -e
 
 # brew / mise 管理のツールが見えるように PATH を補う (非対話 shell のため)
 export PATH="${HOME}/.local/share/mise/shims:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 CACHE_DIR="${HOME}/.zfunc"
+TIMEOUT_SECONDS=20
 mkdir -p "$CACHE_DIR"
+WORK_DIR="$(mktemp -d)"
+trap 'rm -rf "$WORK_DIR"' EXIT
+
+# generate <name> <command...>
+# 一時ファイルに書き、成功したときだけ置き換える。失敗や時間切れでは既存の補完を残す
+generate() {
+  local name="$1" out="$WORK_DIR/_$1" pid ticks=0
+  shift
+  command -v "$name" &> /dev/null || return 0
+  echo "  - $name"
+  "$@" > "$out" < /dev/null &
+  pid=$!
+  while kill -0 "$pid" 2> /dev/null; do
+    if (( ticks++ >= TIMEOUT_SECONDS * 10 )); then
+      kill -KILL "$pid" 2> /dev/null
+      break
+    fi
+    sleep 0.1
+  done
+  if wait "$pid" 2> /dev/null && [[ -s "$out" ]]; then
+    mv "$out" "$CACHE_DIR/_$name"
+  else
+    echo "Warning: failed to generate completion for $name, keeping the existing one" >&2
+  fi
+}
 
 echo "Generating completion files to $CACHE_DIR ..."
 
-# kubectl (最も時間がかかる: ~3秒)
-if command -v kubectl &> /dev/null; then
-  echo "  - kubectl"
-  kubectl completion zsh > "$CACHE_DIR/_kubectl"
-fi
+generate kubectl kubectl completion zsh
+generate gh gh completion -s zsh
+generate skaffold skaffold completion zsh
+# op は普段の HOME の設定を読むと応答待ちで止まることがあるため、空の HOME で実行する
+mkdir "$WORK_DIR/home"
+generate op env HOME="$WORK_DIR/home" op completion zsh
+generate mise mise completion zsh
 
-# gh (GitHub CLI)
-if command -v gh &> /dev/null; then
-  echo "  - gh"
-  gh completion -s zsh > "$CACHE_DIR/_gh"
-fi
-
-# skaffold
-if command -v skaffold &> /dev/null; then
-  echo "  - skaffold"
-  skaffold completion zsh > "$CACHE_DIR/_skaffold"
-fi
-
-# op (1Password CLI)
-if command -v op &> /dev/null; then
-  echo "  - op"
-  op completion zsh > "$CACHE_DIR/_op"
-fi
-
-# mise
-if command -v mise &> /dev/null; then
-  echo "  - mise"
-  mise completion zsh > "$CACHE_DIR/_mise"
-fi
-
-echo "Done! Completions cached in $CACHE_DIR"
-echo ""
-echo "To apply changes, restart your shell or run:"
-echo "  rm -f ~/.zcompdump && exec zsh"
+echo "Done! To apply changes, run: rm -f ~/.zcompdump && exec zsh"
