@@ -98,6 +98,7 @@ brew "microsoft/apm/apm"
 # casks
 # ---------------------------------------------------------------------------
 cask "1password-cli"
+cask "anki"
 cask "codex"
 cask "ghostty"
 cask "linearmouse"
