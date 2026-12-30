@@ -5,6 +5,19 @@
 #   失効していても成功してしまうため、`config-helper --force-auth-refresh` で実際に refresh して判定する
 # - ADC (terraform などが使う) も同じ再認証ポリシーで切れるので、`--update-adc` でまとめて更新する
 # - 結果は systemMessage (JSON) でユーザーに表示する。素の stdout は Claude のコンテキストに入るだけで見えない
+#
+# 引数に owner/repo を渡すと、origin がそのいずれかに一致するリポジトリでだけ動く (引数なしなら常に動く)。
+# このリポジトリは公開なので、対象のリポジトリ名はここに書かず settings.json の登録側で渡す
+
+if (($# > 0)); then
+  origin=$(git -C "${CLAUDE_PROJECT_DIR:-$PWD}" remote get-url origin 2>/dev/null) || exit 0
+  origin=${origin%.git}
+  matched=
+  for repo in "$@"; do
+    [[ $origin == *[:/]"$repo" ]] && matched=1
+  done
+  [[ -n $matched ]] || exit 0
+fi
 
 command -v gcloud >/dev/null 2>&1 || exit 0
 

@@ -70,7 +70,7 @@ Note: chezmoi applies entries in alphabetical order of target path, and `.chezmo
 | `private_dot_config/bat/themes/tokyonight_moon.tmTheme` | `~/.config/bat/themes/...` | tokyonight.nvim の `extras/sublime/` 由来。`bat cache --build` で登録 |
 | `private_dot_claude/CLAUDE.md` | `~/.claude/CLAUDE.md` | Claude Code: global instructions |
 | `private_dot_claude/executable_statusline-command.sh` | `~/.claude/statusline-command.sh` | Claude Code: status line renderer |
-| `private_dot_claude/hooks/executable_ensure-gcloud-auth.sh` | `~/.claude/hooks/ensure-gcloud-auth.sh` | Claude Code: SessionStart hook that opens `gcloud auth login --update-adc` when credentials are expired |
+| `private_dot_claude/hooks/executable_ensure-gcloud-auth.sh` | `~/.claude/hooks/ensure-gcloud-auth.sh` | Claude Code: SessionStart hook that opens `gcloud auth login --update-adc` when credentials are expired, only in the repositories passed as arguments |
 | `private_dot_{claude,codex}/skills/symlink_setup-git-hooks.tmpl` | `~/.{claude,codex}/skills/setup-git-hooks` | Shared explicit-only hook setup skill; edit `agent-home/skills/setup-git-hooks/` |
 | `private_dot_codex/AGENTS.md` | `~/.codex/AGENTS.md` | Codex: global instructions |
 | `private_dot_{claude,codex}/skills/symlink_git-wt.tmpl` | `~/.{claude,codex}/skills/git-wt` | Shared explicit-only skill; edit `agent-home/skills/git-wt/` |
@@ -111,8 +111,12 @@ Hook scripts are managed here, but their registration lives in the unmanaged
 
 ```json
 "SessionStart": [{ "matcher": "startup|resume", "hooks": [{ "type": "command",
-  "command": "$HOME/.claude/hooks/ensure-gcloud-auth.sh", "timeout": 300 }] }]
+  "command": "$HOME/.claude/hooks/ensure-gcloud-auth.sh <owner>/<repo>", "timeout": 300 }] }]
 ```
+
+The arguments limit the hook to repositories whose `origin` matches one of them (worktrees
+included); with no arguments it runs everywhere. Keep the real repository names in
+`settings.json` only, since this repo is public.
 
 `ensure-gcloud-auth.sh` decides with `gcloud config config-helper --force-auth-refresh`, not
 `gcloud auth print-access-token`: the latter succeeds on a cached access token even after the
