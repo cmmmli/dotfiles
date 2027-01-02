@@ -28,6 +28,7 @@ brew "gh"
 brew "ghq"
 brew "lazygit"
 brew "k1low/tap/git-wt"
+brew "gitleaks"
 
 # ---------------------------------------------------------------------------
 # editor
